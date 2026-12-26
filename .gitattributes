@@ -1,3 +1,6 @@
+# Normalize to LF in the repository for all text files, then narrow the exceptions below if needed.
+* text=auto eol=lf
+
 *.md			text eol=lf
 .git*			text eol=lf
 *.js			text eol=lf
