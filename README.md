@@ -32,6 +32,8 @@ generation of change log.
 
 #### Prerequisites
 - [Node.js environment]
+- [PowerShell] (for the `release`, `setup_codebase`, and `revert_commits_to`
+  scripts)
 - [pnpm] (optional)
 
 #### Instructions
@@ -49,12 +51,55 @@ generation of change log.
    ```
    $ npx changelogen --from=[tag name or branch name or commit itself] --to=master
    ```
+   Or use the `release` script in `package.json` to create the release tag and
+   print the change log to the console. It runs `release.ps1`, which computes
+   the next version from the latest release tag in the current tree and the
+   extracted commit messages, names the tag `v[version][-[pre-release name]]`,
+   and annotates it with `Release of v[version][-[pre-release name]]`. No
+   commit, GitHub release, or push is made:
+   ```
+   $ pnpm release
+   ```
+
+   The pre-release name is optional and independent from versioning. Pass it
+   as an argument to use it for the tag (`-` prefix is optional), for example:
+   ```
+   $ pnpm release -- --name rc0
+   ```
+   If it is not passed, `release.ps1` reuses the pre-release name of the
+   latest release tag, or else the one in the most recent `release:` commit
+   message. The `name` in `package.json` (or the repository name) is excluded
+   from this lookup; if nothing resolves, the tag has no pre-release name.
 
 ### Syncing template
 To synchronize the files in this repository's history from the template:
 1. Reset/rebase the `master` branch on any desired branch.
 2. Run `./setup_codebase.ps1 -branch [branch to use from the template]`.
 
+### Specializing this template
+When creating a specialized template/project from this repository, review the
+following:
+- `package.json`: update `license` and `engines`; keep `private` as a boolean
+  `true` for private packages; adjust the `release` script if needed.
+- `README.md`: replace the badges (including the commented-out CI badge),
+  remove the "Origin" comment markers if you want to attribute this template,
+  and remove/update the "How this name came up" section.
+- Releases: there is no committed `CHANGELOG.md`; `release.ps1` prints the
+  change log and creates the tag `v[version]` plus an optional pre-release
+  name (`pnpm release -- -name [pre-release name]`). The `name` in
+  `package.json` (falling back to the `origin` remote or the directory name)
+  is excluded when inferring the pre-release name, so set `package.json`
+  `name` to the project's own name.
+- `commitlint.config.js` and `changelog.config.js`: adjust allowed types and
+  changelog titles.
+- `.vscode/tasks.json` and `.vscode/helper.code-snippets`: fill in
+  project-specific commands and snippets.
+- `setup_codebase.ps1` and `revert_commits_to.ps1`: update `$template_url` and
+  the license commit hash (see "License" below), or remove the scripts if the
+  project does not need them.
+- If a package manager is used, regenerate and decide whether to commit its
+  lockfile; root lockfiles are intentionally ignored in `.gitignore` (see
+  below).
 
 ## Notes
 It is optional to attribute this repository in other template/projects.
@@ -109,6 +154,7 @@ trademark holders unless explicitly stated.
 
 [MIT-0]: https://github.com/KennethTrecy/origenne_template/blob/master/LICENSE
 [Node.js environment]: https://nodejs.org/en/
+[PowerShell]: https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell
 [pnpm]: https://pnpm.io/installation
 [Conventional Commits specification]: https://www.conventionalcommits.org/en/v1.0.0/
 [contributing guide]: ./CONTRIBUTING.md
