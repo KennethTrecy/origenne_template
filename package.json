@@ -5,7 +5,8 @@
 		"node": ">=18"
 	},
 	"scripts": {
-		"prepare": "husky"
+		"prepare": "husky",
+		"release": "changelogen --release"
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^19.8.1",
