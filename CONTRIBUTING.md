@@ -26,6 +26,14 @@ Ensure that your changes is consistent with the formatting of the other code or 
 will reduce friction when the maintainer read the changes. Majority of formatting for code and
 different contents can be found in [`.editorconfig`].
 
+#### Commit format
+Commits are linted by *commitlint* through the `.husky/commit-msg` hook. Aside from the
+[Conventional Commits specification] and the [allowed commit types](#allowed-commit-types), the
+following conventions are enforced:
+
+- The commit body must be in [sentence case].
+- Lines in the commit body should be limited to 72 characters.
+
 ### Allowed Commit Types
 The commit types are dependent on the type of changes in the code. Commits should be atomic as much
 as possible to not confuse the reviewers, easy to rebase or cherry-pick the commit, and generation
@@ -58,7 +66,9 @@ Type | Description
 `chore` | Used for changes that do not match on any types above.
 
 #### Hidden Commits
-The following commit types are not shown in change logs created on every release.
+The following commit types are meant to be hidden from change logs created on every release. They
+are expected to be filtered out by the change log generator or by a later release tooling; with the
+current `changelogen` version they may still appear under their configured titles.
 
 Type | Description
 --- | ---
@@ -66,5 +76,6 @@ Type | Description
 `chore(deps)` | This specific commit type and scope must be used for addition, removal, or change of dependencies required to develop the software.
 
 [Conventional Commits specification]: https://www.conventionalcommits.org/en/v1.0.0/
-[initialization steps]: ./README.md#initialization
+[initialization steps]: ./README.md#initialization-for-developers
+[sentence case]: https://en.wikipedia.org/wiki/Capitalization
 [`.editorconfig`]: ./.editorconfig
