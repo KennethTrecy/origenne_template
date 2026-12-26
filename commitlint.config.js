@@ -2,10 +2,8 @@ module.exports = {
 	"extends": [ "@commitlint/config-conventional" ],
 	"rules": {
 		"body-case": [ 2, "always", "sentence-case" ],
-		// It is better to limit to 72 characters. However, the limit was increased to allow insertion
-		// of long links.
-		"body-max-line-length": [ 2, "always", 150 ],
-		"signed-off-by": [ 2, "always", "" ],
+		"body-max-line-length": [ 1, "always", 72 ],
+		"signed-off-by": [ 1, "never", "" ],
 		"type-enum": [
 			2,
 			"always",
