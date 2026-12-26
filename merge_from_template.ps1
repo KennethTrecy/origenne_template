@@ -1,5 +1,8 @@
 #!/usr/bin/env pwsh
-param($branch)
+param(
+	$branch,
+	$main_branch = "master"
+)
 
 git checkout template--$branch
 git pull template $branch
@@ -12,32 +15,32 @@ if ($LastExitCode -ne 0) {
 	$answer = Read-Host -prompt "Have you fixed the conflicts? Enter 'y' to continue"
 	if ($answer -eq "y") {
 		& git add .
-		& git commit
+		& git commit --no-edit
 	} else {
 		exit 1
 	}
 }
 
-git merge master
+git merge $main_branch
 if ($LastExitCode -ne 0) {
 	& git status
 
 	$answer = Read-Host -prompt "Have you fixed the conflicts (currently in merged template)? Enter 'y' to continue"
 	if ($answer -eq "y") {
 		& git add .
-		& git commit
+		& git commit --no-edit
 	} else {
 		exit 1
 	}
 }
 
-git checkout master
+git checkout $main_branch
 git checkout merged_template -- .
 
 if ($LastExitCode -ne 0) {
 	& git status
 
-	$answer = Read-Host -prompt "Have you fixed the conflicts (currently in master)? Enter 'y' to continue"
+	$answer = Read-Host -prompt "Have you fixed the conflicts (currently in $main_branch)? Enter 'y' to continue"
 	if ($answer -ne "y") {
 		exit 1
 	}
