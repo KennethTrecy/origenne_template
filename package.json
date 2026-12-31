@@ -5,7 +5,7 @@
 		"node": ">=18"
 	},
 	"scripts": {
-		"prepare": "husky",
+		"prepare": "husky && git config --local core.hooksPath .husky/_ ",
 		"release": "pwsh release.ps1"
 	},
 	"devDependencies": {
