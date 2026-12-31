@@ -1,8 +1,6 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/h"
-
-if [ -f "$(dirname -- "$0")/_/commit-msg" ]; then
-	. "$(dirname -- "$0")/_/commit-msg"
+if [ -f "$(dirname -- "$0")/../.git/hooks/commit-msg" ]; then
+	. "$(dirname -- "$0")/../.git/hooks/commit-msg"
 	exitCode="$?"
 
 	if [ $exitCode != 0 ]; then

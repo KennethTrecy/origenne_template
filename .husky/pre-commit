@@ -1,2 +1,9 @@
 #!/usr/bin/env sh
-. "$(dirname -- "$0")/_/h"
+if [ -f "$(dirname -- "$0")/../.git/hooks/pre-commit" ]; then
+	. "$(dirname -- "$0")/../.git/hooks/pre-commit"
+	exitCode="$?"
+
+	if [ $exitCode != 0 ]; then
+		exit $exitCode
+	fi
+fi
