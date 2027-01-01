@@ -32,8 +32,8 @@ generation of change log.
 
 #### Prerequisites
 - [Node.js environment]
-- [PowerShell] (for the `release`, `setup_codebase`, and `revert_commits_to`
-  scripts)
+- [PowerShell] (for the `release`, `setup_codebase`, `merge_from_template` and
+  `revert_commits_to` scripts)
 - [pnpm] (optional)
 
 #### Instructions
@@ -72,9 +72,38 @@ generation of change log.
    from this lookup; if nothing resolves, the tag has no pre-release name.
 
 ### Syncing template
+
+#### For Newly-Created Repositories
 To synchronize the files in this repository's history from the template:
-1. Reset/rebase the `master` branch on any desired branch.
-2. Run `./setup_codebase.ps1 -branch [branch to use from the template]`.
+1. Reset/rebase the local target branch on any desired branch. Usually, this
+   is the `master` branch.
+2. Run `./setup_codebase.ps1 [remote template branch]`.
+3. When there are new changes from the remote template branch later, update
+   the codebase with `./merge_from_template.ps1 [remote template branch]`
+   which merges the template changes with `master` branch as target branch in
+   downstream repository. Should the developer want to use another local
+   branch as target branch, just run:
+   `./merge_from_template.ps1 [remote template branch] [local target branch]`
+
+#### For Old Repositories or New Developers
+In case the reference to template repository was removed, follow the
+instructions below to restore the linkage:
+1. Locate the commit where that applied the changes from the template
+   repository.
+2. Create a branch in the located commit. Treat as the local target branch.
+3. Add the remote using `git remote add template [template URL]`.
+4. Fetch the branch with `git fetch template [remote template branch]`.
+5. Checkout the branch directly:
+   `git checkout template/[remote template branch]`.
+6. Checkout and create a local template branch on the current commit by
+   running: `git checkout -b template--[remote template branch]`.
+7. Checkout and create a `merged_template` branch on the current commit by
+   running: `git checkout -b merged_template`.
+8. Run `git merge [local target branch] --allow-unrelated-histories` while on
+   the `merged_template` branch. Resolve the conflicts if necessary.
+9. Checkout the local target branch.
+10. Apply the template changes with:
+    `./merge_from_template.ps1 [remote template branch] [local target branch]`
 
 ### Specializing this template
 When creating a specialized template/project from this repository, review the
