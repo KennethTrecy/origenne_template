@@ -8,6 +8,13 @@
 ![GitHub code size in bytes](https://img.shields.io/github/repo-size/KennethTrecy/origenne_template?style=for-the-badge)
 
 # Origenne Template
+
+> [!NOTE]
+> This template continues
+> **[KennethTrecy/origenne_template_sha1](https://github.com/KennethTrecy/origenne_template_sha1)**
+> which was archived due to usage of old SHA1 object format. This new
+> repository uses the new SHA256 object format.
+
 This is a general template repository of Kenneth Trecy Tobias. Its purpose is
 to be used for other templates/projects either by forking this repository,
 copying its files, or merging its history to other existing
