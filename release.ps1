@@ -217,7 +217,7 @@ if ($isVersionProvided -and (& git tag --list $tag)) {
 	}
 }
 
-& git tag -a $tag -m "Release of v$releaseVersion"
+& git tag -a $tag -s -m "Release of v$releaseVersion"
 if ($LastExitCode -ne 0) {
 	Write-Output "Failed to create the release tag $tag."
 	exit 1
