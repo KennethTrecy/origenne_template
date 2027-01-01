@@ -2,6 +2,8 @@
 
 $name = $null
 $isNameProvided = $false
+$version = $null
+$isVersionProvided = $false
 $arguments = @($args)
 for ($index = 0; $index -lt $arguments.Count; $index++) {
 	$argument = "$($arguments[$index])".Trim()
@@ -9,12 +11,23 @@ for ($index = 0; $index -lt $arguments.Count; $index++) {
 		continue
 	}
 
-	if ($argument -in @("-name", "--name")) {
+	if ($argument -eq "--name") {
 		$isNameProvided = $true
 		$name = ""
 		if ($index + 1 -lt $arguments.Count) {
 			$index++
 			$name = "$($arguments[$index])".Trim()
+		}
+
+		continue
+	}
+
+	if ($argument -eq "--version") {
+		$isVersionProvided = $true
+		$version = ""
+		if ($index + 1 -lt $arguments.Count) {
+			$index++
+			$version = "$($arguments[$index])".Trim()
 		}
 
 		continue
@@ -65,6 +78,15 @@ function Get-ReleaseVersion($tag) {
 	}
 
 	return $Matches[0]
+}
+
+function Get-NormalizedVersion($value) {
+	$normalized = "$value".Trim() -replace "^v", ""
+	if ($normalized -notmatch "^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$") {
+		return $null
+	}
+
+	return $normalized
 }
 
 function Get-PrereleaseName($name, $projectName, $lastTag, $isNameProvided) {
@@ -142,22 +164,34 @@ function Get-NextVersion($baseVersion, $lastTag) {
 $project = Get-ProjectName
 $lastTag = Get-LastReleaseTag
 $baseVersion = Get-ReleaseVersion $lastTag
-$nextVersion = Get-NextVersion $baseVersion $lastTag
+$nextVersion = $null
 
-if (-not $nextVersion) {
-	Write-Output "Failed to compute the next version from $baseVersion."
-	exit 1
+if ($isVersionProvided) {
+	$nextVersion = Get-NormalizedVersion $version
+	if (-not $nextVersion) {
+		Write-Output "Invalid version: $version."
+		exit 1
+	}
+} else {
+	$nextVersion = Get-NextVersion $baseVersion $lastTag
+
+	if (-not $nextVersion) {
+		Write-Output "Failed to compute the next version from $baseVersion."
+		exit 1
+	}
+
+	if ($nextVersion -eq $baseVersion) {
+		Write-Output "No changes since $lastTag."
+		exit 0
+	}
 }
 
-if ($nextVersion -eq $baseVersion) {
-	Write-Output "No changes since $lastTag."
-	exit 0
-}
-
-$prerelease = Get-PrereleaseName $name $project $lastTag $isNameProvided
 $releaseVersion = $nextVersion
-if ($prerelease) {
-	$releaseVersion = "$nextVersion-$prerelease"
+if ($nextVersion -notmatch "-") {
+	$prerelease = Get-PrereleaseName $name $project $lastTag $isNameProvided
+	if ($prerelease) {
+		$releaseVersion = "$nextVersion-$prerelease"
+	}
 }
 
 $tag = "v$releaseVersion"
@@ -174,6 +208,14 @@ if ($LastExitCode -ne 0) {
 }
 
 Remove-Item CHANGELOG.md -Force -ErrorAction SilentlyContinue
+
+if ($isVersionProvided -and (& git tag --list $tag)) {
+	& git tag -d $tag | Out-Null
+	if ($LastExitCode -ne 0) {
+		Write-Output "Failed to remove the existing release tag $tag."
+		exit 1
+	}
+}
 
 & git tag -a $tag -m "Release of v$releaseVersion"
 if ($LastExitCode -ne 0) {
