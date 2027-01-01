@@ -78,6 +78,16 @@ generation of change log.
    message. The `name` in `package.json` (or the repository name) is excluded
    from this lookup; if nothing resolves, the tag has no pre-release name.
 
+   The version is computed from the latest release tag and the commit
+   messages by default. Pass it as an argument to override the computation:
+   ```
+   $ pnpm release -- --version 1.2.3
+   ```
+   It combines with `--name` (`pnpm release -- --version 1.2.3 --name rc0`
+   creates `v1.2.3-rc0`). A version that already carries a pre-release suffix
+   is used as-is and is not given another. An existing tag with the same name
+   is removed and recreated from the current commit.
+
 ### Syncing template
 
 #### For Newly-Created Repositories
@@ -122,7 +132,7 @@ following:
   and remove/update the "How this name came up" section.
 - Releases: there is no committed `CHANGELOG.md`; `release.ps1` prints the
   change log and creates the tag `v[version]` plus an optional pre-release
-  name (`pnpm release -- -name [pre-release name]`). The `name` in
+  name (`pnpm release -- --name [pre-release name]`). The `name` in
   `package.json` (falling back to the `origin` remote or the directory name)
   is excluded when inferring the pre-release name, so set `package.json`
   `name` to the project's own name.
