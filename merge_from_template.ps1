@@ -1,14 +1,14 @@
 #!/usr/bin/env pwsh
 param(
-	$branch,
-	$main_branch = "master"
+	$remote_template_branch,
+	$local_target_branch = "master"
 )
 
-git checkout template--$branch
-git pull template $branch
+git checkout template--$remote_template_branch
+git pull template $remote_template_branch
 git checkout merged_template
 
-git merge template--$branch
+git merge template--$remote_template_branch
 if ($LastExitCode -ne 0) {
 	& git status
 
@@ -21,7 +21,7 @@ if ($LastExitCode -ne 0) {
 	}
 }
 
-git merge $main_branch
+git merge $local_target_branch
 if ($LastExitCode -ne 0) {
 	& git status
 
@@ -34,13 +34,13 @@ if ($LastExitCode -ne 0) {
 	}
 }
 
-git checkout $main_branch
+git checkout $local_target_branch
 git checkout merged_template -- .
 
 if ($LastExitCode -ne 0) {
 	& git status
 
-	$answer = Read-Host -prompt "Have you fixed the conflicts (currently in $main_branch)? Enter 'y' to continue"
+	$answer = Read-Host -prompt "Have you fixed the conflicts (currently in $local_target_branch)? Enter 'y' to continue"
 	if ($answer -ne "y") {
 		exit 1
 	}
