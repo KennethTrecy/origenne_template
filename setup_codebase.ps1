@@ -1,13 +1,13 @@
 #!/usr/bin/env pwsh
 param(
-	$branch,
+	$remote_template_branch,
 	$template_url = "https://github.com/KennethTrecy/origenne_template",
 	$main_branch = "master"
 )
 git remote add template $template_url
-git fetch template $branch
-git checkout template/$branch
-git checkout -b template--$branch
+git fetch template $remote_template_branch
+git checkout template/$remote_template_branch
+git checkout -b template--$remote_template_branch
 git checkout -b merged_template
 git merge $main_branch --allow-unrelated-histories
 
@@ -19,7 +19,7 @@ if ($LastExitCode -ne 0) {
 		& git add .
 		& git commit --no-edit
 	} else {
-		git branch -d template--$branch merged_template
+		git branch -d template--$remote_template_branch merged_template
 		git remote remove template
 		exit 1
 	}
@@ -32,4 +32,4 @@ git add setup_codebase.ps1
 git commit -m "chore: remove setup script"
 Write-Output "Removed setup script."
 
-& ./merge_from_template.ps1 $branch -main_branch $main_branch
+& ./merge_from_template.ps1 $remote_template_branch $main_branch
